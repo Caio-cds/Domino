@@ -9,6 +9,11 @@ import util.Node;
 import java.util.Scanner;
 import java.util.Random;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+
 public class JogoDomino {
 
     public static void main(String[] args) {
@@ -79,6 +84,8 @@ public class JogoDomino {
                 impressora.getValue().mostraMao();
                 impressora = impressora.getNext();
             }
+            
+            int contadorPassesSeguidos = 0; // Variável para controlar o trancamento (empate)
 
             while (continuar == 1) {
                 Jogador2 jogadorVez = turnoAtual.getValue();
@@ -94,6 +101,8 @@ public class JogoDomino {
 
                     mesa.addFim(pedraDaMao);
                     pedraDaMao.setJogada(true);
+
+                    contadorPassesSeguidos = 0;// Reinicia o contador de passes seguidos após uma jogada bem-sucedida
                   
                 } else {
                     Pedras2 pedraCabeca = mesa.head.getNext().getValue();
@@ -101,7 +110,10 @@ public class JogoDomino {
 
                     // Se nao houver peca compativel, o jogador passa automaticamente.
                     if (jogadorVez.checaSePodeJogar(pedraCabeca, pedraCauda) == false) {
-                        System.out.println("Jogador " + jogadorVez.getId() + " passou a vez!");
+                        System.out.println("Jogador " + jogadorVez.getId() + " passou a vez!");                    
+                        
+                        contadorPassesSeguidos++; // Incrementa o contador de passes seguidos
+                    
                     } else {
                         int indiceMao = entradaJogador(jogadorVez, input);
                         Pedras2 pedraDaMao = jogadorVez.getPedraMao(indiceMao);
@@ -165,7 +177,14 @@ public class JogoDomino {
                                 pedraDaMao.setJogada(true);
                             }
                         }
+
+                        contadorPassesSeguidos = 0; // Reinicia o contador de passes seguidos após uma jogada bem-sucedida
                     }
+                }
+
+                if (contadorPassesSeguidos >= qtdJogadores) {
+                    exibirRankingVencedorPorPontos(primeiroJogador, qtdJogadores);
+                    break; 
                 }
 
                 System.out.println("Fim da jogada!");
@@ -186,6 +205,33 @@ public class JogoDomino {
                 }
             }
         }
+    }
+
+    static void exibirRankingVencedorPorPontos(Node<Jogador2> primeiro, int total) {
+        System.out.println("\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+        System.out.println("   JOGO TRANCADO! NINGUÉM PODE JOGAR.   ");
+        System.out.println("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx");
+
+        List<Jogador2> listaParaRanking = new ArrayList<>();
+        Node<Jogador2> aux = primeiro;
+        
+        // Adiciona todos os jogadores na lista para ordenação
+        for (int i = 0; i < total; i++) {
+            listaParaRanking.add(aux.getValue());
+            aux = aux.getNext();
+        }
+
+        // Ordena os jogadores: quem tem MENOS pontos restantes fica em primeiro
+        Collections.sort(listaParaRanking, Comparator.comparingInt(Jogador2::getPontuacaoRestante));
+
+        System.out.println("\n--- PONTUAÇÃO FINAL (MENOR PONTUAÇÃO VENCE) ---");
+        for (int i = 0; i < listaParaRanking.size(); i++) {
+            Jogador2 j = listaParaRanking.get(i);
+            System.out.println((i + 1) + "º Lugar: Jogador " + j.getId() + " com " + j.getPontuacaoRestante() + " pontos.");
+        }
+
+        System.out.println("\nO VENCEDOR É O JOGADOR " + listaParaRanking.get(0).getId() + "!");
+        System.out.println("==============================================");
     }
 
     static int qtdJogadores(Scanner input) {
